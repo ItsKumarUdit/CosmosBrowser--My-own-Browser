@@ -1,0 +1,686 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Cosmos Browser created by Udit</title>
+ <style>
+  :root {
+    --bg-main: #0f1115;
+    --bg-secondary: #161a22;
+    --bg-tab: #1e2430;
+    --bg-tab-active: #ff9800;
+    --text-primary: #eaeaea;
+    --text-muted: #9aa0a6;
+    --accent: #ff9800;
+    --border-soft: rgba(255, 255, 255, 0.08);
+  }
+
+  * {
+    box-sizing: border-box;
+  }
+
+  body {
+    margin: 0;
+    font-family: "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont;
+    background: var(--bg-main);
+    color: var(--text-primary);
+  }
+
+  /* ---------------- TABS BAR ---------------- */
+
+#tabs {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 18px;
+
+  background: #0f172a;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+
+  overflow-x: auto;
+  white-space: nowrap;
+}
+
+/* ================= TAB ================= */
+
+.tab {
+  cursor: pointer;
+
+  flex: 0 0 auto;
+  min-width: 150px;
+  max-width: 260px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  height: 42px;
+  padding: 0 22px;
+
+  border-radius: 12px;
+
+  background: #111827; /* slightly darker than top bar */
+
+  font-size: 14px;
+  font-weight: 500;
+  color: #94a3b8;
+
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+
+  /* 👇 Light separation shadow */
+  box-shadow: 
+    0 1px 2px rgba(0, 0, 0, 0.25),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.03);
+
+  transition:
+    background 0.25s ease,
+    color 0.25s ease,
+    transform 0.2s ease,
+    box-shadow 0.25s ease;
+}
+
+
+/* Hover */
+.tab:hover {
+  background: rgba(255, 255, 255, 0.06);
+  color: #ffffff;
+}
+
+/* Active */
+.tab.active {
+  background: #1e293b;
+  color: #ffffff;
+
+  box-shadow:
+    0 2px 8px rgba(0, 0, 0, 0.35);
+
+  transform: translateY(-1px);
+}
+
+/* Close button */
+.tab .close {
+  margin-left: 8px;
+  font-size: 12px;
+  opacity: 0;
+  cursor: pointer;
+  transition: opacity 0.2s ease;
+}
+
+.tab:hover .close {
+  opacity: 0.7;
+}
+
+.tab .close:hover {
+  opacity: 1;
+  color: #ef4444;
+}
+
+/* ================= NEW TAB BUTTON ================= */
+
+#newTabBtn {
+  cursor: pointer;
+
+  width: 38px;
+  height: 38px;
+
+  border-radius: 8px;
+  background: transparent;
+  color: #94a3b8;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  transition: background 0.25s ease, color 0.25s ease;
+}
+
+#newTabBtn:hover {
+  background: rgba(255, 255, 255, 0.06);
+  color: white;
+}
+
+
+  /* ---------------- NAVBAR ---------------- */
+
+  #navbar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 12px;
+    background: var(--bg-secondary);
+    border-bottom: 1px solid var(--border-soft);
+  }
+
+  button {
+    background: #202534;
+    border: none;
+    color: var(--text-primary);
+    padding: 8px 12px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 14px;
+    transition: background 0.2s ease;
+  }
+
+  button:hover {
+    background: #2a3145;
+  }
+
+  input {
+    flex: 1;
+    padding: 10px 14px;
+    border-radius: 12px;
+    border: 1px solid var(--border-soft);
+    background: #0f1115;
+    color: var(--text-primary);
+    font-size: 14px;
+    outline: none;
+  }
+
+  input::placeholder {
+    color: var(--text-muted);
+  }
+
+  input:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 2px rgba(255, 152, 0, 0.25);
+  }
+
+  /* ---------------- WEBVIEW ---------------- */
+
+  #views {
+    width: 100%;
+    height: calc(100vh - 110px);
+    background: #000;
+  }
+
+webview {
+  width: 100%;
+  height: 100%;
+  display: none;
+  border: none;
+  background: #0f1115; /* Match your background color */
+}
+
+webview.active {
+  display: block;
+}
+  .side-panel {
+  position: fixed;
+  top: 60px;
+  right: -320px;
+  width: 300px;
+  height: calc(100vh - 60px);
+  background: #121212;
+  border-left: 1px solid #333;
+  padding: 15px;
+  overflow-y: auto;
+  transition: right 0.3s ease;
+  z-index: 999;
+}
+
+.side-panel h3 {
+  margin-top: 0;
+  border-bottom: 1px solid #333;
+  padding-bottom: 8px;
+}
+
+.side-panel ul {
+  list-style: none;
+  padding: 0;
+}
+
+.side-panel li {
+  padding: 8px;
+  font-size: 13px;
+  cursor: pointer;
+  border-radius: 6px;
+}
+
+.side-panel li:hover {
+  background: #1f1f1f;
+}
+.history-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.history-item button {
+  background: none;
+  border: none;
+  color: #888;
+  cursor: pointer;
+  font-size: 14px;
+}
+
+.history-item button:hover {
+  color: red;
+}
+#bookmarkList li {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 8px;
+  cursor: pointer;
+}
+
+.menu-container {
+  position: relative;
+  margin-left: 10px;
+}
+
+.menu-btn {
+  width: 38px;
+  height: 38px;
+  font-size: 18px;
+  border-radius: 10px;
+  background: #202534;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.menu-btn:hover {
+  background: #2f3a52;
+}
+
+.dropdown-menu {
+  position: absolute;
+  top: 45px;
+  right: 0;
+  width: 180px;
+  background: #161a22;
+  border-radius: 12px;
+  box-shadow: 0 10px 25px rgba(0,0,0,0.4);
+  padding: 8px 0;
+  display: none;
+  animation: fadeIn 0.15s ease;
+  z-index: 2000;
+}
+
+.dropdown-menu div {
+  padding: 10px 15px;
+  cursor: pointer;
+  font-size: 14px;
+  transition: background 0.2s;
+}
+
+.dropdown-menu div:hover {
+  background: #273043;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(-5px); }
+  to { opacity: 1; transform: translateY(0); }
+  
+}
+.tab.incognito {
+  background: #2b1a1a;
+  color: #ff4d4d;
+  font-weight: bold;
+}
+.ai-panel {
+  position: fixed;
+  right: -400px;
+  top: 60px;
+  width: 400px;
+  height: calc(100vh - 60px);
+  background: #121826;
+  transition: right 0.3s ease;
+  z-index: 2000;
+  display: flex;
+  flex-direction: column;
+}
+
+.ai-panel.active {
+  right: 0;
+}
+
+/* HEADER */
+.ai-header {
+  padding: 12px;
+  border-bottom: 1px solid #333;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+/* MESSAGES AREA */
+.ai-messages {
+  flex: 1;
+  overflow-y: auto;
+  padding: 15px;
+}
+
+/* INPUT AREA */
+.ai-input-area {
+  padding: 10px;
+  border-top: 1px solid #333;
+  display: flex;
+  gap: 8px;
+  background: #0f141f;
+}
+
+.ai-input-area input {
+  flex: 1;
+  padding: 8px;
+  border-radius: 6px;
+  border: none;
+}
+
+.ai-input-area button {
+  padding: 8px 12px;
+}
+
+.search-container {
+  position: relative;
+  flex: 1;
+  display: flex;
+}
+
+.search-container input {
+  width: 100%;
+}
+
+.search-dropdown {
+  position: absolute;
+  top: 48px;
+  left: 0;
+  width: 100%;
+  background: #161a22;
+  border-radius: 12px;
+  box-shadow: 0 10px 25px rgba(0,0,0,0.5);
+  max-height: 300px;
+  overflow-y: auto;
+  display: none;
+  z-index: 3000;
+}
+
+.search-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+
+  padding: 10px 14px;
+  font-size: 14px;
+  cursor: pointer;
+  border-bottom: 1px solid rgba(255,255,255,0.05);
+}
+
+.search-item span {
+  flex: 1;
+}
+
+.search-item .remove-btn {
+  margin-left: 10px;
+  font-size: 13px;
+  color: #888;
+  cursor: pointer;
+  padding: 2px 6px;
+  border-radius: 6px;
+  transition: background 0.2s;
+}
+
+.search-item .remove-btn:hover {
+  background: #2a3145;
+  color: #ff4d4d;
+}
+
+
+.search-item:hover {
+  background: #273043;
+}
+.search-dropdown {
+  scrollbar-width: none;      /* Firefox */
+  -ms-overflow-style: none;   /* IE */
+}
+
+.search-dropdown::-webkit-scrollbar {
+  display: none;              /* Chrome, Edge, Safari */
+}
+
+
+</style>
+</head>
+<body>
+
+  <!-- Tabs -->
+  <!-- Tabs -->
+<div id="tabs">
+  <div class="tab active"><span>New Tab</span></div>
+
+  <div class="tab" id="newTabBtn">+</div>
+</div>
+  <!-- Navigation -->
+  <div id="navbar">
+    <button onclick="goBack()">◀</button>
+    <button onclick="goForward()">▶</button>
+    <button onclick="reload()">⟳</button>
+   <div class="search-container">
+  <input id="url" placeholder="Search or enter address" autocomplete="off" />
+  <div id="searchDropdown" class="search-dropdown"></div>
+</div>
+
+    <button onclick="loadURL()">Go</button>
+    <div class="menu-container">
+  <button id="menuBtn" class="menu-btn">⋮</button>
+
+  <div id="dropdownMenu" class="dropdown-menu">
+    <div onclick="addIncognitoTab()">🕵️ New Incognito Tab</div>
+
+    <div onclick="addBookmark()">⭐ Bookmark</div>
+    <div onclick="toggleHistory()">📜 History</div>
+    <div onclick="toggleBookmarks()">🔖 Bookmarks</div>
+     <div onclick="takeScreenshot()">📸 Screenshot</div>
+     <div onclick="summarizePage()">🧠 Summarize with AI</div>
+
+   </div>
+</div>
+
+</div>
+
+<div id="aiPanel" class="ai-panel">
+  <div class="ai-header">
+    <span>🤖 AI Assistant</span>
+    <button onclick="closeAI()">✕</button>
+  </div>
+
+  <div id="aiMessages" class="ai-messages"></div>
+
+  <div class="ai-input-area">
+    <input id="aiInput" placeholder="Ask something..." />
+    <button onclick="sendAIMessage()">Send</button>
+  </div>
+</div>
+
+<!-- Webviews -->
+  <div id="views">
+   <webview
+  id="webview"
+  class="active"
+  src="home.html"
+  allowpopups
+></webview>
+  </div>
+
+  <script src="renderer.js"></script>
+  
+  <div id="historyPanel" class="side-panel">
+  <div style="display:flex; justify-content:space-between; align-items:center;">
+    <h3>History</h3>
+    <button onclick="closeHistory()" style="background:none;border:none;color:#aaa;font-size:18px;cursor:pointer;">✕</button>
+  </div>
+
+  <button onclick="clearAllHistory()" style="width:100%;margin:10px 0;background:#2a3145;">
+    Clear All History
+  </button>
+
+  <ul id="historyList"></ul>
+</div>
+
+<div id="bookmarkPanel" class="side-panel">
+    <div class="panel-header">
+        <h3>Bookmarks</h3>
+        <button onclick="closeBookmarks()">❌</button>
+    </div>
+    <ul id="bookmarkList"></ul>
+</div>
+
+<script>
+ function saveHistory(url) {
+  if (!url || url.startsWith("chrome://")) return;
+
+  const currentTab = tabs[activeTab];
+
+  // 🚫 If incognito tab → do not save history
+  if (currentTab?.getAttribute("partition")?.includes("incognito")) {
+    return;
+  }
+
+  let history = JSON.parse(localStorage.getItem("browserHistory")) || [];
+
+  history = history.filter(item => item.url !== url);
+
+  history.unshift({
+    url,
+    time: new Date().toLocaleString()
+  });
+
+  history = history.slice(0, 100);
+
+  localStorage.setItem("browserHistory", JSON.stringify(history));
+}
+
+
+function loadHistory() {
+  const list = document.getElementById("historyList");
+  list.innerHTML = "";
+
+  let history = JSON.parse(localStorage.getItem("browserHistory")) || [];
+
+  history.forEach((item, index) => {
+    const li = document.createElement("li");
+    li.className = "history-item";
+
+    const text = document.createElement("span");
+    text.textContent = item.url;
+    text.style.cursor = "pointer";
+    text.onclick = () => openHistoryInNewTab(item.url);
+
+    const delBtn = document.createElement("button");
+    delBtn.textContent = "✕";
+    delBtn.onclick = (e) => {
+      e.stopPropagation();
+      deleteHistoryItem(index);
+    };
+
+    li.appendChild(text);
+    li.appendChild(delBtn);
+    list.appendChild(li);
+  });
+}
+
+function deleteHistoryItem(index) {
+  let history = JSON.parse(localStorage.getItem("browserHistory")) || [];
+  history.splice(index, 1);
+  localStorage.setItem("browserHistory", JSON.stringify(history));
+  loadHistory();
+}
+
+function clearAllHistory() {
+  if (!confirm("Clear all browsing history?")) return;
+  localStorage.removeItem("browserHistory");
+  loadHistory();
+}
+
+function closeHistory() {
+  document.getElementById("historyPanel").style.right = "-320px";
+}
+ 
+
+  function toggleHistory() {
+    const panel = document.getElementById("historyPanel");
+    panel.style.right = panel.style.right === "0px" ? "-320px" : "0px";
+    loadHistory();
+  }
+</script>
+
+<script>
+  function addBookmark() {
+    const url = document.getElementById("url").value;
+    const webview = document.getElementById("webview");
+    const title = webview.getTitle();
+
+
+    if (!url) return;
+
+    let bookmarks = JSON.parse(localStorage.getItem("bookmarks")) || [];
+
+    if (!bookmarks.some(b => b.url === url)) {
+        bookmarks.push({ title, url });
+        localStorage.setItem("bookmarks", JSON.stringify(bookmarks));
+        alert("Bookmark Added ⭐");
+    } else {
+        alert("Already Bookmarked!");
+    }
+}
+function toggleBookmarks() {
+    const panel = document.getElementById("bookmarkPanel");
+    panel.style.right = panel.style.right === "0px" ? "-320px" : "0px";
+    loadBookmarks();
+}
+
+function closeBookmarks() {
+    document.getElementById("bookmarkPanel").style.right = "-320px";
+}
+
+function loadBookmarks() {
+    const bookmarkList = document.getElementById("bookmarkList");
+    bookmarkList.innerHTML = "";
+
+    let bookmarks = JSON.parse(localStorage.getItem("bookmarks")) || [];
+
+    bookmarks.forEach((bookmark, index) => {
+        const li = document.createElement("li");
+
+        li.innerHTML = `
+            <span onclick="loadBookmark('${bookmark.url}')">${bookmark.title}</span>
+            <button onclick="deleteBookmark(${index})">❌</button>
+        `;
+
+        bookmarkList.appendChild(li);
+    });
+}
+function loadBookmark(url) {
+    openBookmarkInNewTab(url);
+}
+
+function deleteBookmark(index) {
+    let bookmarks = JSON.parse(localStorage.getItem("bookmarks")) || [];
+    bookmarks.splice(index, 1);
+    localStorage.setItem("bookmarks", JSON.stringify(bookmarks));
+    loadBookmarks();
+}
+
+</script>
+<script>
+  const menuBtn = document.getElementById("menuBtn");
+const dropdownMenu = document.getElementById("dropdownMenu");
+
+menuBtn.addEventListener("click", (e) => {
+  e.stopPropagation();
+  dropdownMenu.style.display =
+    dropdownMenu.style.display === "block" ? "none" : "block";
+});
+
+// Close menu when clicking outside
+document.addEventListener("click", () => {
+  dropdownMenu.style.display = "none";
+});
+
+</script>
+
+</body>
+</html>
